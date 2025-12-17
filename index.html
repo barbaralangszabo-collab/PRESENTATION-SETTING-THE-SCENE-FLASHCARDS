@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Presentation Transitions - Word Ordering</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-sky-100 via-teal-100 to-indigo-100 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React; [cite: 8]
+
+    // Updated to use your attached image file 
+    const HEADER_IMAGE = "presentation.jpg"; 
+
+    // Updated exercises with the requested phrases [cite: 3-6]
+    const exercises = [
+      {
+        id: 1,
+        correct: "Delving deeper into this topic we find significant trends",
+        scrambled: ["find", "topic", "deeper", "significant", "we", "into", "this", "Delving", "trends"]
+      },
+      {
+        id: 2,
+        correct: "An important aspect to consider is the global impact",
+        scrambled: ["global", "An", "impact", "is", "consider", "aspect", "to", "the", "important"]
+      },
+      {
+        id: 3,
+        correct: "It leads us to the question of long-term sustainability",
+        scrambled: ["sustainability", "us", "question", "the", "long-term", "leads", "to", "It", "of"]
+      },
+      {
+        id: 4,
+        correct: "To illustrate this point let me share a brief example",
+        scrambled: ["share", "To", "example", "let", "this", "illustrate", "brief", "me", "point", "a"]
+      },
+      {
+        id: 5,
+        correct: "Putting this into perspective we can infer a major shift",
+        scrambled: ["infer", "can", "into", "Putting", "shift", "this", "major", "we", "perspective", "a"]
+      },
+      {
+        id: 6,
+        correct: "Expanding on this idea we can see a clear advantage",
+        scrambled: ["clear", "idea", "advantage", "Expanding", "on", "can", "see", "this", "we", "a"]
+      },
+      {
+        id: 7,
+        correct: "Contrary to popular belief the results were highly positive",
+        scrambled: ["belief", "highly", "Contrary", "positive", "popular", "to", "were", "the", "results"]
+      },
+      {
+        id: 8,
+        correct: "Furthermore it is critical to note that resources are limited",
+        scrambled: ["limited", "Furthermore", "note", "critical", "that", "is", "to", "resources", "it", "are"]
+      },
+      {
+        id: 9,
+        correct: "Let us take a moment to examine these recent figures",
+        scrambled: ["examine", "recent", "Let", "figures", "moment", "us", "to", "take", "these", "a"]
+      },
+      {
+        id: 10,
+        correct: "It is also worth noting that efficiency has greatly improved",
+        scrambled: ["noting", "greatly", "worth", "also", "It", "improved", "that", "is", "efficiency", "has"]
+      }
+    ];
+
+    // Logic for normalization and validation [cite: 7, 14]
+    const normalize = s =>
+      s.replace(/[’]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+
+    function App() {
+      const [answers, setAnswers] = useState({}); [cite: 8]
+      const [feedback, setFeedback] = useState({}); [cite: 8]
+      const [showSolutions, setShowSolutions] = useState(false); [cite: 9]
+
+      const wordBank = useMemo(() => { [cite: 9]
+        const bank = {};
+        exercises.forEach(task => {
+          bank[task.id] = task.scrambled.map((w, i) => ({
+            id: `${task.id}-${i}`,
+            text: w
+          }));
+        });
+        return bank;
+      }, []); [cite: 10]
+
+      const addWord = (taskId, word) => { [cite: 10]
+        const used = (answers[taskId] || []).map(w => w.id);
+        if (used.includes(word.id)) return; [cite: 11]
+        setAnswers({
+          ...answers,
+          [taskId]: [...(answers[taskId] || []), word]
+        }); [cite: 11]
+      };
+
+      const removeWord = (taskId, index) => { [cite: 12]
+        const updated = [...(answers[taskId] || [])];
+        updated.splice(index, 1); [cite: 13]
+        setAnswers({ ...answers, [taskId]: updated });
+      };
+
+      const checkAll = () => { [cite: 13]
+        const fb = {};
+        exercises.forEach(task => {
+          const user = (answers[task.id] || []).map(w => w.text).join(" ");
+          fb[task.id] =
+            normalize(user) === normalize(task.correct)
+              ? "✅ Correct"
+              : "❌ Check word order";
+        }); [cite: 14]
+        setFeedback(fb); [cite: 15]
+      };
+
+      const resetAll = () => { [cite: 15]
+        setAnswers({});
+        setFeedback({});
+        setShowSolutions(false);
+      };
+
+      return ( [cite: 16]
+        <div className="max-w-7xl mx-auto p-4 space-y-6">
+
+          <div className="rounded-xl overflow-hidden shadow-lg">
+            <img src={HEADER_IMAGE} className="w-full h-[320px] object-cover" />
+          </div>
+
+          <div className="text-center space-y-1">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-indigo-900">
+              Rhetorical Flow & Transitions
+            </h1>
+            <p className="text-xl text-slate-700 font-medium">
+              Advanced English Practice • C1–C2 [cite: 17]
+            </p>
+          </div>
+
+          <div className="bg-white/90 rounded-xl shadow-md p-6 border-l-8 border-indigo-500">
+            <h2 className="text-2xl font-bold text-indigo-800 mb-2">Instructions</h2> [cite: 18]
+            <ul className="list-disc list-inside text-lg text-slate-700 space-y-1">
+              <li>Click the words to build a natural rhetorical transition. [cite: 18]</li>
+              <li>Click a word in your sentence to remove it. [cite: 18]</li>
+              <li>Complete the set and click <em>Check all</em> to verify. [cite: 19]</li>
+            </ul>
+          </div>
+
+          <div className="bg-white/95 rounded-xl shadow-lg p-8 space-y-6">
+            <div className="flex flex-wrap gap-2">
+              <button onClick={checkAll} className="px-5 py-3 bg-indigo-700 text-white rounded-xl text-lg font-semibold">
+                Check all [cite: 19]
+              </button>
+              <button onClick={() => setShowSolutions(!showSolutions)} className="px-5 py-3 border rounded-xl text-lg">
+                Show solutions [cite: 20]
+              </button>
+              <button onClick={resetAll} className="px-5 py-3 border rounded-xl text-lg">
+                Reset [cite: 21]
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {exercises.map(task => ( [cite: 21]
+                <div key={task.id} className="border rounded-xl p-4 bg-white">
+                  <h3 className="font-semibold text-indigo-700 text-lg">Sentence {task.id}</h3> [cite: 22]
+
+                  <div className="flex flex-wrap gap-1 bg-indigo-50 p-2 rounded mt-2 min-h-[44px]">
+                    {(answers[task.id] || []).map((w, i) => ( [cite: 22, 23]
+                      <button
+                        key={w.id}
+                        onClick={() => removeWord(task.id, i)}
+                        className="px-3 py-1 bg-teal-300 rounded-full text-base font-medium transition-transform hover:scale-105" [cite: 24]
+                      >
+                        {w.text}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1 mt-4">
+                    {wordBank[task.id].map(w => ( [cite: 25]
+                      <button
+                        key={w.id}
+                        onClick={() => addWord(task.id, w)}
+                        className="px-3 py-1 border border-slate-300 rounded-full text-base hover:bg-sky-100 transition-colors" [cite: 26]
+                      >
+                        {w.text} [cite: 27]
+                      </button>
+                    ))}
+                  </div>
+
+                  {feedback[task.id] && ( [cite: 27]
+                    <p className={`mt-3 text-base font-bold ${feedback[task.id].includes('✅') ? 'text-emerald-600' : 'text-rose-500'}`}>
+                      {feedback[task.id]} [cite: 28]
+                    </p>
+                  )}
+                  {showSolutions && ( [cite: 28]
+                    <p className="mt-2 text-base text-slate-500 italic">
+                      {task.correct} [cite: 29]
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    } [cite: 30]
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
